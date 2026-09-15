@@ -9,7 +9,7 @@ public class Main{
         // 출력 : 소나타
         // 객체.속성
         // 객체.매서드()
-        System.out.println(myCar.()); // 输出: 소나타
-        System.out.println(myCar.g()); // 输出: 100
+        System.out.println(myCar.getModel()); // 输出: 소나타
+        System.out.println(myCar.getSpeed()); // 输出: 100
     }
 }

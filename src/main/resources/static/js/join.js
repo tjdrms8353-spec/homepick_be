@@ -3,14 +3,15 @@ document.addEventListener('DOMContentLoaded', () => {
    * 1. Firebase Spark (무료) SDK 설정
    * (Google Firebase 콘솔 -> 프로젝트 설정 -> 내 앱에서 확인 가능한 config 입력)
    * ================================================================= */
-  const firebaseConfig = {
-    apiKey: "YOUR_FIREBASE_API_KEY",
-    authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-    projectId: "YOUR_PROJECT_ID",
-    storageBucket: "YOUR_PROJECT_ID.appspot.com",
-    messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
-    appId: "YOUR_APP_ID"
-  };
+const firebaseConfig = {
+  apiKey: "AIzaSyB4xS_wNGONSZncsLXunu2Gu4hzCrDFzf4",
+  authDomain: "zipai-c20d3.firebaseapp.com",
+  projectId: "zipai-c20d3",
+  storageBucket: "zipai-c20d3.firebasestorage.app",
+  messagingSenderId: "744494026040",
+  appId: "1:744494026040:web:df38158c65ffc3744a05cd",
+  measurementId: "G-E52JSDZB1G"
+};
 
   // Firebase 초기화 (CDN compat)
   if (!firebase.apps.length) {
