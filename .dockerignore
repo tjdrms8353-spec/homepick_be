@@ -1,0 +1,12 @@
+.git
+.github
+.gradle
+.gradle-codex
+.vscode
+build
+bin
+**/.env
+**/.env.*
+**/*.pem
+**/*.key
+**/*.log

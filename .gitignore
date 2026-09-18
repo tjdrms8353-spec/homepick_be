@@ -17,6 +17,7 @@
 # Package Files #
 *.jar
 *.gradle-wrapper.jar
+!gradle/wrapper/gradle-wrapper.jar
 *.war
 *.nar
 *.ear
@@ -40,6 +41,7 @@ __pycache__/
 # Distribution / packaging
 .Python
 .gradle
+.gradle-codex/
 build/
 develop-eggs/
 dist/

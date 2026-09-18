@@ -1,0 +1,55 @@
+name: Deploy Homepick
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: homepick-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Build Docker image (linux/amd64)
+        run: docker build --platform linux/amd64 -f src/Dockerfile -t "homepick:${GITHUB_SHA}" .
+
+      - name: Transfer image and deploy
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        shell: bash
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+          SSH_PORT: ${{ vars.SSH_PORT || '22' }}
+          APP_PORT: ${{ vars.APP_PORT || '8080' }}
+        run: |
+          set -euo pipefail
+          : "${SSH_HOST:?Set SSH_HOST secret}"
+          : "${SSH_USER:?Set SSH_USER secret}"
+          : "${SSH_PRIVATE_KEY:?Set SSH_PRIVATE_KEY secret}"
+          : "${SSH_KNOWN_HOSTS:?Set SSH_KNOWN_HOSTS secret}"
+          [[ "$SSH_PORT" =~ ^[0-9]+$ && "$APP_PORT" =~ ^[0-9]+$ ]]
+          ssh_dir=$(mktemp -d)
+          trap 'rm -rf "$ssh_dir"' EXIT
+          printf '%s\n' "$SSH_PRIVATE_KEY" > "$ssh_dir/key"
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > "$ssh_dir/known_hosts"
+          chmod 600 "$ssh_dir/key" "$ssh_dir/known_hosts"
+          options=(-i "$ssh_dir/key" -o BatchMode=yes -o StrictHostKeyChecking=yes -o "UserKnownHostsFile=$ssh_dir/known_hosts" -o ConnectTimeout=15)
+          target="${SSH_USER}@${SSH_HOST}"
+          remote_dir="homepick/releases/${GITHUB_SHA}-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          ssh "${options[@]}" -p "$SSH_PORT" "$target" "mkdir -p '$remote_dir' && test -f homepick/.env && docker info >/dev/null"
+          docker save "homepick:${GITHUB_SHA}" | gzip > image.tar.gz
+          scp "${options[@]}" -P "$SSH_PORT" image.tar.gz scripts/deploy.sh "$target:$remote_dir/"
+          ssh "${options[@]}" -p "$SSH_PORT" "$target" "bash '$remote_dir/deploy.sh' '$GITHUB_SHA' '$APP_PORT' '$remote_dir'"
